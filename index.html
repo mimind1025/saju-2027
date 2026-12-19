@@ -816,6 +816,76 @@ function analyzeInnerAndShinsal(saju, shinsalList) {
   return { innerVoice, hiddenLines, shinsalApplied };
 }
 
+function buildCoreStory(saju, rep) {
+  const ds = saju.d.s, db = saju.d.b, mb = saju.m.b;
+  const seasonMap = {
+    2:'이른 봄의 문턱', 3:'봄기운이 무르익은 한가운데', 4:'봄에서 여름으로 넘어가는 시기',
+    5:'초여름의 활기', 6:'한여름 뜨거운 열기 속', 7:'뜨거운 여름의 끝자락',
+    8:'초가을 선선한 바람 속', 9:'결실이 무르익는 가을 한가운데', 10:'가을의 끝자락',
+    11:'초겨울 문턱', 0:'한겨울 깊은 밤', 1:'겨울의 끝자락, 새봄을 기다리는 땅'
+  };
+  const stemImg = [
+    '단단하게 뻗은 큰 나무(甲木)', '유연하게 뻗어 나가는 풀·덩굴(乙木)', '사방을 밝히는 태양(丙火)',
+    '은은하지만 집요한 촛불·별빛(丁火)', '묵직하게 중심을 잡는 큰 산(戊土)', '만물을 품어 키우는 비옥한 들판(己土)',
+    '단단한 원석과 칼날(庚金)', '섬세하고 예리한 보석(辛金)', '도도하게 흐르는 큰 바다(壬水)', '생명을 적시는 맑은 단비(癸水)'
+  ];
+  const dTenB = getTenGod(ds, BRANCH_MAIN_STEM[db]);
+  const mTenB = getTenGod(ds, BRANCH_MAIN_STEM[mb]);
+  const yukMap = [1,0,11,10,9,8,7,6,5,4,3,2];
+  const stemHapMap = { 0:5, 5:0, 1:6, 6:1, 2:7, 7:2, 3:8, 8:3, 4:9, 9:4 };
+  const hyungPairs = [[2,5],[5,8],[2,8],[1,10],[10,7],[1,7],[0,3]];
+  const haePairs = [[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]];
+  const hasPair = (pairs, a, b) => pairs.some(([x,y]) => (x===a&&y===b)||(x===b&&y===a));
+
+  const wStems = [saju.y.s, saju.m.s, saju.d.s];
+  const wBranches = [saju.y.b, saju.m.b, saju.d.b];
+  if (saju.h) { wStems.push(saju.h.s); wBranches.push(saju.h.b); }
+
+  const p1 = `${seasonMap[mb]}, ${stemImg[ds]} 사주예요. 일지에 ${dTenB}(${BRANCHES[db]}${BRANCHES_HAN[db]})을 깔고 있어 ${dTenB==='정인'||dTenB==='편인'?'머리가 빠르고 직관이 좋으며 속으로 판을 계산하는 힘이 묵직합니다.':dTenB==='편재'||dTenB==='정재'?'현실 감각과 손익 계산이 빠르고 실속을 정확히 챙깁니다.':dTenB==='식신'||dTenB==='상관'?'표현력과 감각이 살아 있고 내 방식대로 판을 짜야 직성이 풀립니다.':dTenB==='편관'||dTenB==='정관'?'책임감과 자존심이 아주 뚜렷해 겉으로 내색하지 않고 끝까지 버텨 내는 힘이 있습니다.':'주관이 뚜렷하고 누구에게도 휘둘리지 않는 독립심이 강합니다.'}`;
+
+  const p2 = `직업과 돈에서는 사회 자리(월지)의 <strong>${mTenB}(${BRANCHES[mb]})</strong> 기운이 핵심이에요. ${rep.tenRel.patterns.length ? rep.tenRel.patterns[0].name + ' 흐름이 잡혀 있어 ' + rep.tenRel.patterns[0].desc : rep.jobText}`;
+
+  // 현재 대운 스토리
+  const du = saju.curDaeun;
+  const duHaps = [], duChungs = [], duHyungs = [];
+  wStems.forEach(s => {
+    if (stemHapMap[du.stem] === s) duHaps.push(`${STEMS[du.stem]}${STEMS[s]}합`);
+  });
+  wBranches.forEach(b => {
+    if (yukMap[du.branch] === b) duHaps.push(`${BRANCHES[du.branch]}${BRANCHES[b]}합`);
+    if ((du.branch + 6) % 12 === b) duChungs.push(`${BRANCHES[du.branch]}${BRANCHES[b]}충`);
+    if (hasPair(hyungPairs, du.branch, b)) duHyungs.push(`${BRANCHES[du.branch]}${BRANCHES[b]}형`);
+  });
+  const duEvents = [];
+  if (duHaps.length) duEvents.push(`원국과 <strong>${[...new Set(duHaps)].join('·')}</strong>이 걸려 새로운 협력·계약·판이 커지는 시기`);
+  if (duChungs.length) duEvents.push(`<strong>${[...new Set(duChungs)].join('·')}</strong>으로 이동·사업 전환·관계 재편이 활발한 시기`);
+  if (duHyungs.length) duEvents.push(`<strong>${[...new Set(duHyungs)].join('·')}</strong>이 겹쳐 가까운 사람과의 마찰이나 서류·건강을 꼼꼼히 챙겨야 하는 시기`);
+
+  const p3 = `<strong>현재 대운(${du.age}~${du.age+9}세 ${STEMS[du.stem]}${BRANCHES[du.branch]} · ${du.tenS}/${du.tenB})</strong>은 ${duEvents.length ? duEvents.join(', ') + '입니다.' : '내 기본 역량을 차분히 다지며 다음 도약을 준비하는 10년입니다.'} ${(du.tenS==='겁재'||du.tenB==='겁재'||du.tenS==='비견'||du.tenB==='비견') ? '특히 비겁이 들어와 지인·동업자·경쟁자로 인해 돈이 새거나 갈등이 생기기 쉬우니 보증·동업·가까운 사람과의 돈거래는 절대 피하고 문서로 선을 그어야 재물이 남아요.' : (du.tenS==='정재'||du.tenS==='편재'||du.tenB==='정재'||du.tenB==='편재') ? '재물 기운이 직접 들어와 들어오는 돈의 단위가 커지는 만큼, 들어온 돈을 자산으로 묶어 두는 관리가 핵심입니다.' : '무리한 확장보다 내 전문성과 신용을 쌓는 쪽으로 움직일수록 결실이 큽니다.'}`;
+
+  // 2027 정미년(丁=3, 未=7) 스토리
+  const t27S = getTenGod(ds, 3);
+  const t27B = getTenGod(ds, 5);
+  const guiinMap = {0:[1,7],4:[1,7],6:[1,7],1:[0,8],5:[0,8],2:[9,11],3:[9,11],8:[3,5],9:[3,5],7:[2,6]};
+  const isGuiin27 = (guiinMap[ds] || []).includes(7);
+  const m27Haps = [], m27Chungs = [], m27Hyungs = [], m27Haes = [];
+  wBranches.forEach(b => {
+    if (yukMap[7] === b) m27Haps.push(`${BRANCHES[b]}미합`);
+    if ((7 + 6) % 12 === b) m27Chungs.push(`${BRANCHES[b]}미충`);
+    if (hasPair(hyungPairs, 7, b)) m27Hyungs.push(`${BRANCHES[b]}미형`);
+    if (hasPair(haePairs, 7, b)) m27Haes.push(`${BRANCHES[b]}미해`);
+  });
+  const m27Notes = [];
+  if (m27Haps.length) m27Notes.push(`<strong>${[...new Set(m27Haps)].join('·')}</strong>으로 귀한 협력·계약 인연이 붙고`);
+  if (m27Chungs.length) m27Notes.push(`<strong>${[...new Set(m27Chungs)].join('·')}</strong>으로 기존 판을 흔들고 새로 짜는 변동수가 오며`);
+  if (m27Hyungs.length) m27Notes.push(`원국과 부딪치는 <strong>${[...new Set(m27Hyungs)].join('·')}</strong> 때문에 가만히 굴러 들어오는 돈보다 기존 거래처·자산·일 방식을 재정비하는 과정에서 돈이 움직이고`);
+  if (m27Haes.length) m27Notes.push(`<strong>${[...new Set(m27Haes)].join('·')}</strong>로 가까운 사람 서운함·서류 실수를 조심해야 합니다`);
+
+  const p4 = `<strong>2027년 정미년(丁未)</strong>은 하늘의 <strong>${t27S}</strong>과 땅의 <strong>${t27B}${isGuiin27 ? ' · 천을귀인' : ''}</strong>이 함께 들어오는 해예요. ${m27Notes.length ? m27Notes.join(', ') + (m27Haes.length ? '.' : ' 흐름이에요.') : '안정적인 수익원이나 실속 있는 계약·문서 운이 열려 한 해 마무리가 단단해지는 흐름이에요.'} 감정적으로 욱하지 않고 서류와 조건을 꼼꼼히 따져 움직이면 내 몫은 확실히 챙기는 해가 됩니다.`;
+
+  return { p1, p2, p3, p4 };
+}
+
 function get12Unseong(dStem, branch) {
   const start = UNSEONG_START[dStem];
   const isYang = STEM_YY[dStem] === 1;
@@ -1448,7 +1518,7 @@ function buildSajuReport(saju) {
   const luckyYong = LUCKY_GUIDE[yongTarget];
   const goodSurnameYong = SURNAME_BY_EL[yongTarget];
 
-  return {
+  const repObj = {
     prof, dm, maxEl, minEl, zeroEls, personalityExtras,
     jobTitle, jobText, jobExamples, jobAvoid,
     moneyText, moneyLeak, moneyTip,
@@ -1459,6 +1529,8 @@ function buildSajuReport(saju) {
     lucky: luckyYong, shinsalList,
     gongmang, branchRels, yongsin, tenRel, innerShinsal
   };
+  repObj.coreStory = buildCoreStory(saju, repObj);
+  return repObj;
 }
 
 function renderPillarHTML(label, p, saju, isMe, gmSet) {
@@ -1527,6 +1599,14 @@ function renderSajuTab(saju) {
         ${renderPillarHTML('일주(나)', saju.d, saju, true, rep.gongmang.gmSet)}
         ${renderPillarHTML('월주', saju.m, saju, false, rep.gongmang.gmSet)}
         ${renderPillarHTML('년주', saju.y, saju, false, rep.gongmang.gmSet)}
+      </div>
+
+      <div class="sec-block" style="background:linear-gradient(180deg, rgba(201,152,58,0.10), rgba(200,75,49,0.04));border:1px solid rgba(201,152,58,0.35);border-radius:14px;padding:14px">
+        <h3 style="margin-top:0;color:var(--seal)">🔮 핵심 사주 총평 · 대운 & 2027 한눈에 읽기</h3>
+        <p>${rep.coreStory.p1}</p>
+        <p>${rep.coreStory.p2}</p>
+        <p>${rep.coreStory.p3}</p>
+        <p style="margin-bottom:0">${rep.coreStory.p4}</p>
       </div>
 
       <div class="sec-block">
