@@ -1910,79 +1910,167 @@ function renderNextYearTab(saju) {
 // ===== 궁합 엔진 =====
 function renderGunghapTab(s1, s2) {
   let score = 72;
+  const n1 = s1.name || '본인', n2 = s2.name || '상대방';
   const el1 = STEM_EL[s1.d.s], el2 = STEM_EL[s2.d.s];
-  // 1. 오행 상호 보완
+  const d1 = `${STEMS[s1.d.s]}${BRANCHES[s1.d.b]}`, d2 = `${STEMS[s2.d.s]}${BRANCHES[s2.d.b]}`;
+  const elDesc = { '목':'나무(木·추진력과 성장)', '화':'불(火·열정과 표현력)', '토':'흙(土·안정감과 포용력)', '금':'쇠(金·결단력과 기준)', '수':'물(水·유연함과 지혜)' };
+
+  // 1. 오행 상호 보완 세부 추출
   const els = ['목','화','토','금','수'];
+  const s1Needs = [], s2Needs = [];
   let compCount = 0;
   els.forEach(e => {
-    if ((s1.oh[e] >= 2 && s2.oh[e] <= 1) || (s2.oh[e] >= 2 && s1.oh[e] <= 1)) compCount++;
+    if (s1.oh[e] <= 1 && s2.oh[e] >= 2) { s1Needs.push(e); compCount++; }
+    if (s2.oh[e] <= 1 && s1.oh[e] >= 2) { s2Needs.push(e); compCount++; }
   });
   score += Math.min(compCount * 4, 14);
 
-  // 2. 천간 합/비견
+  // 2. 천간 관계 (일간 호흡)
   const stemDiff = Math.abs(s1.d.s - s2.d.s);
-  let stemRel = '';
+  const sameEl = el1 === el2;
+  let stemTitle = '', stemText = '';
   if (stemDiff === 5) {
     score += 10;
-    stemRel = '천간합(天干合)을 이루어 서로 강하게 끌리고 자연스럽게 맞춰 가는 천생연분 기운이 있습니다.';
+    stemTitle = '천간합(天干合) · 자석처럼 끌리는 인연';
+    stemText = `${n1}님(${STEMS[s1.d.s]}·${el1})과 ${n2}님(${STEMS[s2.d.s]}·${el2})은 일간이 천간합을 이루어 처음 만났을 때부터 묘하게 신경 쓰이고 자연스럽게 보폭이 맞춰지는 조합입니다. 억지로 애쓰지 않아도 대화가 이어지고, 한 사람이 흔들릴 때 다른 한 사람이 본능적으로 빈자리를 채워 줍니다. 다만 너무 편해지면 서로에게 기대는 마음이 커질 수 있으니 고마운 마음을 말로 자주 표현할수록 오래 빛나는 궁합입니다.`;
   } else if (s1.d.s === s2.d.s) {
     score += 4;
-    stemRel = '일간이 같은 비견 관계라 가치관과 삶의 태도가 잘 통합니다. 다만 둘 다 주관이 뚜렷해 서로의 영역을 존중하는 파트너 구도일 때 제일 편합니다.';
-  } else if (GEN_MAP[el1] === el2 || GEN_MAP[el2] === el1) {
-    score += 7;
-    stemRel = '서로 생(生)해 주는 상생 관계라 함께할수록 기운이 살아나고 응원이 됩니다.';
+    stemTitle = '같은 일간(비견) · 결이 닮은 동반자';
+    stemText = `두 분 다 ${STEMS[s1.d.s]}(${el1}) 일간으로 삶의 태도와 자존심의 기준이 매우 닮아 있습니다. 설명을 길게 하지 않아도 "아, 이 사람은 왜 저렇게 행동하는지 알겠다" 싶은 공감이 빠릅니다. 반대로 둘 다 자기 주관이 뚜렷하고 굽히기 싫어하는 면이 있어, 누가 위아래로 누르기보다 각자의 영역과 일은 존중해 주는 수평적인 파트너 관계일 때 가장 행복하고 오래 갑니다.`;
+  } else if (sameEl) {
+    score += 5;
+    stemTitle = '같은 오행(겁재) · 닮았지만 다른 매력';
+    stemText = `두 분 모두 ${el1} 기운을 바탕으로 움직이지만 음양이 달라, 같은 목표를 보고 가면서도 일 처리 방식이나 감정 표현은 서로 다릅니다. 경쟁심이 생기면 자존심 싸움으로 번질 수 있지만, 역할을 정확히 나누어 "네가 앞장서면 내가 뒤를 받칠게" 식으로 호흡을 맞추면 누구보다 든든한 팀이 됩니다.`;
+  } else if (GEN_MAP[el1] === el2) {
+    score += 8;
+    stemTitle = `상생 관계 · ${n1}님이 기운을 불어넣는 구조`;
+    stemText = `${n1}님(${el1})이 ${n2}님(${el2})을 자연스럽게 생(生)해 주는 상생 구도입니다. ${n1}님이 옆에서 응원하고 아이디어를 내면 ${n2}님이 실제로 힘을 내서 결과를 만들어 내는 흐름이라, 같이 있을수록 상대방이 잘 풀리는 느낌을 받습니다. 다만 ${n1}님이 혼자 다 챙기려다 지칠 수 있으니, ${n2}님이 챙김을 당연하게 여기지 않고 표현으로 되돌려 주는 게 핵심입니다.`;
+  } else if (GEN_MAP[el2] === el1) {
+    score += 8;
+    stemTitle = `상생 관계 · ${n2}님이 든든히 받쳐주는 구조`;
+    stemText = `${n2}님(${el2})의 기운이 ${n1}님(${el1})을 따뜻하게 키워 주고 밀어 주는 상생 관계입니다. ${n1}님이 하고 싶은 일이 있을 때 ${n2}님이 현실적인 조언이나 버팀목 역할을 잘 해 주며, 함께 있을 때 마음이 한결 안정됩니다. 받는 쪽도 고마움을 자주 전해 주면 관계의 온도가 식지 않고 깊어집니다.`;
+  } else if (CTL_MAP[el1] === el2) {
+    score += 2;
+    stemTitle = '긴장감과 설렘이 공존하는 조율형';
+    stemText = `${n1}님(${el1})이 ${n2}님(${el2})을 리드하거나 기준을 잡으려 드는 흐름이 있습니다. 처음엔 주도권이 명확해서 끌리기도 하지만, 잔소리처럼 들리기 시작하면 ${n2}님이 답답함을 느낄 수 있어요. "이렇게 해" 대신 "나는 이런 생각이야" 하고 여지를 남겨 주면 훨씬 부드럽게 맞물립니다.`;
   } else {
-    stemRel = '서로 다른 성향이라 처음엔 낯설 수 있지만, 역할을 나누면 빈틈을 메워 주는 조합입니다.';
+    score += 2;
+    stemTitle = '강한 끌림과 자극을 주는 상극 보완형';
+    stemText = `${n2}님(${el2})의 기준과 추진력이 ${n1}님(${el1})에게 신선한 자극이 되는 관계입니다. 나태해지지 않고 서로를 성장시키는 힘은 좋지만, 예민한 날엔 상대방의 말투가 날카롭게 꽂힐 수 있습니다. 다툼이 생겼을 때 즉석에서 결론 내려 하기보다 잠깐 숨을 고르고 대화하면 오해가 금방 풀립니다.`;
   }
 
-  // 3. 지지 합/충
+  // 3. 지지(배우자궁) 합/충/형/해
   const b1 = s1.d.b, b2 = s2.d.b;
   const chung = Math.abs(b1 - b2) === 6;
   const yukMap = [1,0,11,10,9,8,7,6,5,4,3,2];
   const isYuk = yukMap[b1] === b2;
-  let branchRel = '';
+  const samGroups = [[8,0,4],[11,3,7],[2,6,10],[5,9,1]];
+  const isSam = b1 !== b2 && samGroups.some(g => g.includes(b1) && g.includes(b2));
+  const haePairs = [[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]];
+  const isHae = haePairs.some(([a,b]) => (a===b1&&b===b2)||(a===b2&&b===b1));
+
+  let branchText = '';
   if (isYuk) {
-    score += 8;
-    branchRel = '속궁합과 생활 리듬(일지 육합)이 아주 잘 맞아 같이 있을 때 안정감이 큽니다.';
+    score += 9;
+    branchText = `속마음과 생활 리듬을 보는 배우자궁(일지)이 '${BRANCHES[b1]}·${BRANCHES[b2]} 육합(六合)'으로 딱 맞물립니다. 스킨십이나 감정 교류가 자연스럽고, 말하지 않아도 "지금 피곤하구나, 기분이 좋구나"를 눈치채는 편입니다. 같이 시간을 보낼수록 불안보다 편안함이 커져 연애가 길어지거나 결혼 생활로 이어지기 아주 좋은 배치입니다.`;
+  } else if (isSam) {
+    score += 6;
+    branchText = `일지가 '${BRANCHES[b1]}·${BRANCHES[b2]} 반합(삼합)'으로 엮여 같은 방향을 바라보는 힘이 큽니다. 취미나 관심사, 앞으로 살고 싶은 그림이 비슷해 같이 무언가를 도모할 때 시너지가 잘 납니다. 연인 사이에서도 좋은 친구 같은 편안함이 바탕에 깔려 있습니다.`;
   } else if (chung) {
-    score -= 4;
-    branchRel = `일지끼리 충(${BRANCHES[b1]}${BRANCHES[b2]}충)이 걸려 처음 끌림과 스파크는 강하지만, 감정 표현 속도 차이로 사소한 다툼이 날 수 있습니다. 24시간 붙어 있기보다 각자 일에 집중하며 만날 때 오래 갑니다.`;
+    score -= 3;
+    branchText = `배우자궁(일지)끼리 '${BRANCHES[b1]}${BRANCHES[b2]}충(沖)'이 걸려 있어, 처음 만났을 때의 스파크와 끌림은 아주 강렬합니다. 나랑 정반대의 에너지에 반하기 쉬운 대신, 감정 표현 속도나 생활 습관 차이로 사소한 다툼이 잦을 수 있어요. 이런 궁합은 24시간 내내 붙어 있기보다 각자 일과 취미에 집중하는 시간을 충분히 두면서 만날 때 오히려 애틋함이 오래 갑니다.`;
+  } else if (isHae) {
+    score -= 1;
+    branchText = `일지가 '${BRANCHES[b1]}${BRANCHES[b2]}해(害)'로 만나, 평소엔 잘 지내다가도 사소한 오해나 서운함이 마음속에 조용히 쌓이기 쉽습니다. 겉으로 크게 싸우기보다 혼자 삭이다가 한 번에 터지는 패턴을 조심해야 하므로, 서운한 점은 그날그날 가볍게 털어놓는 습관이 약입니다.`;
+  } else if (b1 === b2) {
+    score += 3;
+    branchText = `두 분의 일지가 같은 '${BRANCHES[b1]}' 글자라 생활 패턴과 감정선이 무척 비슷합니다. 처음엔 동질감으로 금방 가까워지지만, 단점도 서로 똑같이 보일 수 있어 가끔은 새로운 장소나 여행으로 환기를 시켜 주면 좋습니다.`;
   } else {
     score += 3;
-    branchRel = '일상적인 호흡이 무난하고 큰 마찰 없이 대화를 맞춰 갈 수 있는 구조입니다.';
+    branchText = `일지 사이에 큰 충돌 없이 무난하게 어우러지는 흐름입니다. 극적인 기복보다는 서로 대화하고 맞춰 가는 만큼 차곡차곡 정이 쌓이는 안정적인 감정 온도를 보입니다.`;
   }
-  score = Math.max(55, Math.min(98, score));
 
-  const summary = `[궁합] ${s1.name}(${STEMS[s1.d.s]}${BRANCHES[s1.d.b]}) × ${s2.name}(${STEMS[s2.d.s]}${BRANCHES[s2.d.b]}) | 궁합 ${score}점`;
+  // 4. 오행 상호 보완 문장
+  let ohCompText = '';
+  if (s1Needs.length && s2Needs.length) {
+    ohCompText = `${n1}님 사주에 상대적으로 부족한 ${s1Needs.map(e=>elDesc[e]).join(', ')}을 ${n2}님이 넉넉히 채워 주고, 반대로 ${n2}님에게 모자란 ${s2Needs.map(e=>elDesc[e]).join(', ')}을 ${n1}님이 정확히 메워 주는 상호 보완 구조입니다. 혼자 있을 때 막히던 일도 둘이 같이 고민하면 의외로 쉽게 풀리는 이유가 바로 여기에 있습니다.`;
+  } else if (s1Needs.length) {
+    ohCompText = `${n1}님에게 부족한 ${s1Needs.map(e=>elDesc[e]).join(', ')}을 ${n2}님이 자연스럽게 채워 줍니다. ${n1}님 입장에서는 ${n2}님 옆에 있으면 든든하고 중심이 잡히는 기분을 크게 느끼기 쉽습니다.`;
+  } else if (s2Needs.length) {
+    ohCompText = `${n2}님에게 부족한 ${s2Needs.map(e=>elDesc[e]).join(', ')}을 ${n1}님이 채워 주는 흐름입니다. ${n2}님이 흔들릴 때 ${n1}님의 한마디나 태도가 큰 버팀목이 되어 줍니다.`;
+  } else {
+    ohCompText = `두 분의 오행 분포가 크게 어긋나지 않고 비슷한 결을 가지고 있어, 음식 취향이나 소비 스타일, 일 처리 속도가 닮아 있습니다. 서로를 이해하는 데 드는 에너지가 적어 편안한 관계를 유지하기 좋습니다.`;
+  }
+
+  // 5. 재물 · 현실 호흡
+  const totalEarthMetal = (s1.oh['토'] + s1.oh['금']) + (s2.oh['토'] + s2.oh['금']);
+  const totalWoodFire = (s1.oh['목'] + s1.oh['화']) + (s2.oh['목'] + s2.oh['화']);
+  let moneyText = '';
+  if (totalWoodFire >= 6 && totalEarthMetal >= 5) {
+    moneyText = `아이디어·추진력(목·화)과 현실 감각·돈을 지키는 힘(토·금)이 두 사람 사이에 고르게 섞여 있습니다. 한 사람이 판을 벌이고 실행하면 다른 한 사람이 실속을 챙겨 주는 구조라, 연애를 넘어 동업·사업·결혼 생활에서도 재물 시너지가 꽤 좋습니다.`;
+  } else if (totalWoodFire > totalEarthMetal + 2) {
+    moneyText = `두 분 다 열정과 추진력이 좋아 돈을 벌고 일을 벌이는 속도는 빠르지만, 기분 좋을 때 통 크게 쓰거나 충동 결정을 내리기 쉽습니다. 큰돈이 오갈 때는 하루만 묵혀서 다시 확인하는 브레이크 역할을 정해 두면 재물이 단단하게 모입니다.`;
+  } else {
+    moneyText = `현실적이고 신중한 기운이 잘 받쳐 주어 무리한 투자나 허세로 크게 흔들릴 가능성은 적습니다. 다만 둘 다 계산이 앞서거나 걱정이 많아지면 결정이 늦어질 수 있으니, 가끔은 과감하게 추진하는 몫을 한 사람에게 맡겨 보는 것도 좋습니다.`;
+  }
+
+  score = Math.max(58, Math.min(98, score));
+  const headline = score >= 85 ? '서로를 든든하게 채워 주는 찰떡 궁합' : score >= 76 ? '결이 통하고 보완이 잘 되는 동반자 궁합' : '다름을 인정할수록 깊어지는 조율형 궁합';
+
+  // 핵심 총평 3~4줄
+  const coreStory = `${n1}님(${d1}일주 · ${ANIMALS[s1.y.b]}띠)과 ${n2}님(${d2}일주 · ${ANIMALS[s2.y.b]}띠)의 만남은 '${headline}'입니다. ` +
+    `${stemDiff === 5 ? '천간합의 강한 인연으로 자연스레 마음이 열리고' : s1.d.s === s2.d.s ? '같은 일간 특유의 빠른 공감대와 비슷한 가치관으로' : (GEN_MAP[el1] === el2 || GEN_MAP[el2] === el1) ? '서로 기운을 살려 주는 상생의 흐름 위에서' : '서로 다른 개성이 주는 신선한 자극 속에서'} ` +
+    `${isYuk ? '일상과 감정선까지 부드럽게 맞물리는 편안한 관계로 이어집니다.' : chung ? '강한 스파크와 설렘을 느끼면서도 생활 리듬을 맞춰 가는 과정이 중요한 관계입니다.' : '시간이 지날수록 신뢰와 정이 차곡차곡 쌓여 가는 인연입니다.'}`;
+
+  const summary = `[슈퍼말순 궁합] ${n1}(${d1}) × ${n2}(${d2}) | ${score}점 (${headline})`;
 
   return `
     <section class="sheet">
       <div class="sheet-title">
         <span>💞 두 사람 궁합 풀이</span>
-        <span style="font-size:12.5px;color:var(--ink-muted)">${STEMS[s1.d.s]}${BRANCHES[s1.d.b]} × ${STEMS[s2.d.s]}${BRANCHES[s2.d.b]}</span>
+        <span style="font-size:12.5px;color:var(--ink-muted)">${d1} × ${d2}</span>
       </div>
 
       <div class="score-ring">
         <div class="score-num">${score}점</div>
         <div style="font-size:13.5px">
-          <strong>${score >= 85 ? '서로를 든든하게 채워 주는 찰떡 궁합' : score >= 75 ? '결이 통하고 보완이 잘 되는 동반자 궁합' : '다름을 인정할수록 깊어지는 조율형 궁합'}</strong><br>
-          <span style="color:var(--ink-muted)">${s1.name}(${ANIMALS[s1.y.b]}띠) × ${s2.name}(${ANIMALS[s2.y.b]}띠)</span>
+          <strong>${headline}</strong><br>
+          <span style="color:var(--ink-muted)">${n1}(${ANIMALS[s1.y.b]}띠) × ${n2}(${ANIMALS[s2.y.b]}띠)</span>
         </div>
       </div>
 
-      <div class="sec-block">
-        <h3>1. 성격 · 가치관 호흡</h3>
-        <p>${stemRel}</p>
+      <div class="callout" style="background:#FFF8F2;border-color:rgba(214,69,58,0.28);margin-top:4px">
+        <h3 style="margin:0 0 8px;color:var(--seal);display:flex;align-items:center;font-size:15.5px"><img class="emo-inline" src="emo-fortune.jpg" alt="">말순이의 핵심 궁합 총평</h3>
+        <p style="margin:0;font-size:14px;line-height:1.7">${coreStory}</p>
       </div>
 
       <div class="sec-block">
-        <h3>2. 오행 상호 보완</h3>
-        <p>${compCount >= 2 ? '한쪽이 지나치거나 부족한 오행을 상대방이 정확히 채워 주고 있어, 같이 있으면 심리적·현실적 밸런스가 살아납니다.' : '오행 분포가 비슷한 결을 가지고 있어 취향과 일 처리 방식이 닮아 있습니다.'}</p>
+        <h3 style="display:flex;align-items:center"><img class="emo-inline" src="emo-love.jpg" alt="">1. 성격 · 가치관 호흡 (${stemTitle})</h3>
+        <p>${stemText}</p>
       </div>
 
       <div class="sec-block">
-        <h3>3. 현실 생활 · 감정 온도</h3>
-        <p>${branchRel}</p>
+        <h3 style="display:flex;align-items:center"><img class="emo-inline" src="emo-fortune.jpg" alt="">2. 오행 상호 보완 · 서로 채워주는 기운</h3>
+        <p>${ohCompText}</p>
+      </div>
+
+      <div class="sec-block">
+        <h3 style="display:flex;align-items:center"><img class="emo-inline" src="emo-love.jpg" alt="">3. 감정 온도 · 속마음 · 생활 리듬</h3>
+        <p>${branchText}</p>
+      </div>
+
+      <div class="sec-block">
+        <h3 style="display:flex;align-items:center"><img class="emo-inline" src="emo-money.jpg" alt="">4. 재물 · 일 · 현실 동반자 궁합</h3>
+        <p>${moneyText}</p>
+      </div>
+
+      <div class="sec-block">
+        <h3 style="display:flex;align-items:center"><img class="emo-inline" src="emo-care.jpg" alt="">5. 말순이의 오래가는 처방전</h3>
+        <div class="callout warn" style="margin-top:6px">
+          <strong>이것만은 꼭 기억해 주세요</strong><br>
+          • <strong>다툼 피하는 법</strong>: ${chung ? '감정이 올라왔을 때 바로 결론 내리려 하면 말로 상처 주기 쉬워요. 30분만 각자 숨 고르고 다시 이야기하면 금방 풀립니다.' : s1.d.s === s2.d.s ? '둘 다 자존심이 세서 먼저 굽히기 어색할 때가 있어요. 옳고 그름 따지기보다 "네 기분은 어때?" 한마디가 최고예요.' : '내 기준에서 당연한 것도 상대방에게는 다른 속도로 다가올 수 있어요. 서운한 점은 쌓아두지 말고 가볍게 말로 풀어 주세요.'}<br>
+          • <strong>관계가 더 깊어지는 팁</strong>: ${isYuk ? '이미 기본 호흡이 좋으니 작은 기념일이나 따뜻한 밥 한 끼를 함께 챙기면 평생 갈 인연으로 단단해집니다.' : '각자의 일과 개인 시간을 존중해 주면서 만날 때 더 반갑고 설레는 온도를 유지할 수 있습니다.'}
+        </div>
       </div>
 
       <button class="copy-btn" type="button" onclick="copyText('${summary.replace(/'/g,"")}')">📋 궁합 결과 요약 보기 (복사용)</button>
