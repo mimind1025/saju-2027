@@ -3,30 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>만세력 사주 · 2027 토정비결 · 궁합</title>
+<title>슈퍼말순이 만든 2027 사주 · 궁합방</title>
 <style>
 /*
-Three physical things this page could be:
-1. Silk-bound Korean Manse-ryeok (만세력) almanac with ink-navy cover, warm hanji cream pages, vermilion seal stamp, and gold foil lines.
-2. Brass geomancer's compass (패철) on dark walnut with engraved degree rings.
-3. Woodblock-printed night-sky star chart on indigo paper.
-
-Chosen: Silk-bound Korean Manse-ryeok almanac (먹남색 비단 표지 #0E1117, 한지 크림 내지 #F7F2E8, 주홍 인장 #C84B31, 금박 선 #C9983A).
+슈퍼말순 유튜브 구독자용 사주·토정비결·궁합방
+Warm Mungpo-ri cream & Malsun red quilted-vest theme (#FFF5E9, #D6453A, #FFFFFF).
 */
 :root {
-  --bg: #0E1117;
-  --bg-soft: #161B24;
-  --paper: #F7F2E8;
-  --paper-2: #EFE8DA;
-  --ink: #1A1D24;
-  --ink-muted: #5C5952;
-  --seal: #C84B31;
-  --seal-soft: rgba(200, 75, 49, 0.12);
+  --bg: #FFF5E9;
+  --bg-soft: #F5E4CF;
+  --paper: #FFFFFF;
+  --paper-2: #FFF8F0;
+  --ink: #241D18;
+  --ink-muted: #6E6259;
+  --seal: #D6453A;
+  --seal-soft: rgba(214, 69, 58, 0.10);
   --gold: #C9983A;
   --gold-soft: rgba(201, 152, 58, 0.14);
-  --line: #DFD6C5;
+  --line: #EADAC6;
   --wood: #2E7D5B;
-  --fire: #C84B31;
+  --fire: #D6453A;
   --earth: #B8862D;
   --metal: #646D7A;
   --water: #295C8A;
@@ -46,12 +42,12 @@ html, body {
 .wrap {
   max-width: 760px;
   margin: 0 auto;
-  padding: 18px 14px calc(32px + env(safe-area-inset-bottom));
+  padding: 18px 14px calc(36px + env(safe-area-inset-bottom));
 }
 
 .hero {
-  color: #F7F2E8;
-  padding: 14px 4px 16px;
+  color: var(--ink);
+  padding: 10px 4px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -59,32 +55,59 @@ html, body {
 }
 
 .hero-title {
-  font-family: 'Hahmlet', Georgia, serif;
-  font-size: 22px;
+  font-family: 'Jua', 'Hahmlet', sans-serif;
+  font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.02em;
   margin: 0;
-  color: #F7F2E8;
+  color: var(--ink);
 }
 
 .hero-sub {
   font-size: 13px;
-  color: #B4B8C2;
+  color: var(--ink-muted);
   margin: 4px 0 0;
 }
 
-.seal-badge {
+.malsun-avatar {
   flex-shrink: 0;
-  width: 44px; height: 44px;
-  border: 2px solid var(--seal);
-  border-radius: 10px;
-  display: grid; place-items: center;
-  font-family: 'Hahmlet', serif;
-  font-weight: 700;
-  font-size: 16px;
-  color: var(--seal);
-  background: rgba(200, 75, 49, 0.08);
-  transform: rotate(-4deg);
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--seal);
+  box-shadow: 0 4px 12px rgba(214, 69, 58, 0.22);
+}
+
+.malsun-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1.5px solid #F0D9C2;
+  border-radius: 16px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(36, 29, 24, 0.04);
+}
+
+.malsun-banner img, .emo-inline {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #EADAC6;
+  flex-shrink: 0;
+}
+
+.emo-inline {
+  width: 26px; height: 26px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.malsun-banner-txt {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.45;
 }
 
 .tabs {
@@ -94,7 +117,7 @@ html, body {
   background: var(--bg-soft);
   padding: 5px;
   border-radius: 14px;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid var(--line);
   margin-bottom: 14px;
   position: sticky;
   top: 8px;
@@ -106,7 +129,7 @@ html, body {
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #A5AAB5;
+  color: var(--ink-muted);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -115,9 +138,9 @@ html, body {
 }
 
 .tab-btn.active {
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  background: var(--seal);
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(214, 69, 58, 0.25);
 }
 
 .sheet {
@@ -447,11 +470,19 @@ html, body {
 <div class="wrap">
   <header class="hero">
     <div>
-      <h1 class="hero-title">만세력 사주 · 2027 토정비결 · 궁합</h1>
-      <p class="hero-sub">실제 음양력·24절기 기반 무료 사주풀이 웹앱</p>
+      <h1 class="hero-title">🐶 슈퍼말순이 만든 2027 사주 · 궁합방</h1>
+      <p class="hero-sub">멍포리 말순이가 직접 풀어주는 사주팔자 · 복채는 구독·좋아요·댓글!</p>
     </div>
-    <div class="seal-badge">命理</div>
+    <img class="malsun-avatar" src="malsun-profile.jpg" alt="슈퍼말순">
   </header>
+
+  <div class="malsun-banner">
+    <img src="emo-fortune.jpg" alt="말순이">
+    <div class="malsun-banner-txt">
+      <strong>안녕 구독자님! 나 슈퍼말순이야 🐾</strong><br>
+      생년월일 넣어봐요~ 복채는 <strong>구독·좋아요·댓글</strong>로 받을게요!
+    </div>
+  </div>
 
   <nav class="tabs" role="tablist">
     <button class="tab-btn active" data-tab="saju">🔮 사주풀이</button>
@@ -564,6 +595,20 @@ html, body {
 
   <!-- 결과 영역 -->
   <section id="result-area"></section>
+
+  <!-- 슈퍼말순 유튜브 바로가기 푸터 -->
+  <section class="sheet" style="text-align:center;background:linear-gradient(180deg, #FFFFFF, #FFF5EC);border:1.5px solid #F0D9C2">
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px;text-align:left">
+      <img src="emo-love.jpg" alt="말순이" style="width:48px;height:48px;border-radius:50%;border:2px solid var(--seal);flex-shrink:0">
+      <div style="font-size:13.5px;line-height:1.5;color:var(--ink)">
+        <strong>오늘 말순이가 봐준 사주 어땠어요?</strong><br>
+        복채는 <strong>구독 · 좋아요 · 댓글</strong>인 거 알죠? 안 누른 거 제가 다 보고 있거든요~ 🐾
+      </div>
+    </div>
+    <a href="https://www.youtube.com/@%EC%8A%88%ED%8D%BC%EB%A7%90%EC%88%9C" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:12px;background:#FF0000;color:#FFFFFF;font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 4px 12px rgba(255,0,0,0.22)">
+      ▶ 슈퍼말순 유튜브 바로가기
+    </a>
+  </section>
 </div>
 
 <div class="toast" id="toast">복사되었습니다</div>
@@ -1602,7 +1647,7 @@ function renderSajuTab(saju) {
       </div>
 
       <div class="sec-block" style="background:linear-gradient(180deg, rgba(201,152,58,0.10), rgba(200,75,49,0.04));border:1px solid rgba(201,152,58,0.35);border-radius:14px;padding:14px">
-        <h3 style="margin-top:0;color:var(--seal)">🔮 핵심 사주 총평 · 대운 & 2027 한눈에 읽기</h3>
+        <h3 style="margin-top:0;color:var(--seal);display:flex;align-items:center"><img class="emo-inline" src="emo-fortune.jpg" alt="">핵심 사주 총평 · 대운 & 2027 한눈에 읽기</h3>
         <p>${rep.coreStory.p1}</p>
         <p>${rep.coreStory.p2}</p>
         <p>${rep.coreStory.p3}</p>
@@ -1637,7 +1682,7 @@ function renderSajuTab(saju) {
       </div>
 
       <div class="sec-block">
-        <h3>💰 금전 · 재물운 & 대운 흐름</h3>
+        <h3 style="display:flex;align-items:center"><img class="emo-inline" src="emo-money.jpg" alt="">금전 · 재물운 & 대운 흐름</h3>
         <p>${rep.moneyText}</p>
         <ul>
           <li><strong>돈이 새기 쉬운 구멍</strong> ${rep.moneyLeak}</li>
@@ -1648,7 +1693,7 @@ function renderSajuTab(saju) {
       </div>
 
       <div class="sec-block">
-        <h3>🌱 연애 · 배우자 · 자식운</h3>
+        <h3 style="display:flex;align-items:center"><img class="emo-inline" src="emo-love.jpg" alt="">연애 · 배우자 · 자식운</h3>
         <ul>
           <li><strong>연애·배우자 성향</strong> ${rep.loveText}</li>
           <li><strong>자식·후배 인연</strong> ${rep.childText}</li>
@@ -1656,7 +1701,7 @@ function renderSajuTab(saju) {
       </div>
 
       <div class="sec-block">
-        <h3>🩺 건강 · 조심해야 할 곳</h3>
+        <h3 style="display:flex;align-items:center"><img class="emo-inline" src="emo-care.jpg" alt="">건강 · 조심해야 할 곳</h3>
         <ul>
           <li><strong>취약한 부위 (${rep.weakEl} 기운 보완 필요)</strong> ${rep.healthWeak}</li>
           ${rep.healthExcess ? `<li><strong>과다로 인한 주의 (${rep.maxEl} 기운 강함)</strong> ${rep.healthExcess}</li>` : ''}
@@ -1824,7 +1869,7 @@ function renderNextYearTab(saju) {
       </div>
 
       <div class="sec-block">
-        <h3>🛡️ 2027년 삼재 · 아홉수 체크</h3>
+        <h3 style="display:flex;align-items:center"><img class="emo-inline" src="emo-care.jpg" alt="">2027년 삼재 · 아홉수 체크</h3>
         <ul>
           <li>${samjaeText}</li>
           <li>${nineText}</li>
