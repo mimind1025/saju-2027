@@ -559,6 +559,15 @@ html, body {
           </div>
         </div>
         <div class="field full">
+          <label>두 사람 관계 (여자끼리·친구·가족도 가능)</label>
+          <div class="seg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
+            <button type="button" class="seg-btn active" data-rel="auto" onclick="setRelation('auto')">자동 맞춤</button>
+            <button type="button" class="seg-btn" data-rel="love" onclick="setRelation('love')">연인·부부</button>
+            <button type="button" class="seg-btn" data-rel="friend" onclick="setRelation('friend')">친구·동료</button>
+            <button type="button" class="seg-btn" data-rel="family" onclick="setRelation('family')">가족·자매</button>
+          </div>
+        </div>
+        <div class="field full">
           <label>달력 구분</label>
           <div class="seg-3">
             <button type="button" class="seg-btn active" data-c="p2" data-val="solar" onclick="setCal('p2','solar')">양력</button>
@@ -975,6 +984,7 @@ function getSpecialIlju(saju) {
 
 let state = {
   tab: 'saju',
+  relation: 'auto',
   p1: { gender: 'F', cal: 'solar' },
   p2: { gender: 'M', cal: 'solar' }
 };
@@ -1913,6 +1923,14 @@ function renderNextYearTab(saju) {
 function renderGunghapTab(s1, s2) {
   let score = 72;
   const n1 = s1.name || '본인', n2 = s2.name || '상대방';
+  const rel = state.relation === 'auto' ? (s1.gender === s2.gender ? 'friend' : 'love') : state.relation;
+  const isFF = s1.gender === 'F' && s2.gender === 'F';
+  const isMM = s1.gender === 'M' && s2.gender === 'M';
+  const relBadge = rel === 'love'
+    ? '💞 연인·부부 궁합'
+    : rel === 'family'
+      ? '🏡 가족·자매 궁합'
+      : (isFF ? '👭 여자끼리 친구·동료 궁합' : isMM ? '👬 남자끼리 친구·동료 궁합' : '🤝 친구·동료 궁합');
   const el1 = STEM_EL[s1.d.s], el2 = STEM_EL[s2.d.s];
   const d1 = `${STEMS[s1.d.s]}${BRANCHES[s1.d.b]}`, d2 = `${STEMS[s2.d.s]}${BRANCHES[s2.d.b]}`;
   const elDesc = { '목':'나무(木·추진력과 성장)', '화':'불(火·열정과 표현력)', '토':'흙(土·안정감과 포용력)', '금':'쇠(金·결단력과 기준)', '수':'물(水·유연함과 지혜)' };
@@ -1972,24 +1990,31 @@ function renderGunghapTab(s1, s2) {
   const isHae = haePairs.some(([a,b]) => (a===b1&&b===b2)||(a===b2&&b===b1));
 
   let branchText = '';
+  const palaceLabel = rel === 'love' ? '배우자궁(일지)' : '속마음과 일상을 보는 일지(日支)';
   if (isYuk) {
     score += 9;
-    branchText = `속마음과 생활 리듬을 보는 배우자궁(일지)이 '${BRANCHES[b1]}·${BRANCHES[b2]} 육합(六合)'으로 딱 맞물립니다. 스킨십이나 감정 교류가 자연스럽고, 말하지 않아도 "지금 피곤하구나, 기분이 좋구나"를 눈치채는 편입니다. 같이 시간을 보낼수록 불안보다 편안함이 커져 연애가 길어지거나 결혼 생활로 이어지기 아주 좋은 배치입니다.`;
+    branchText = rel === 'love'
+      ? `${palaceLabel}가 '${BRANCHES[b1]}·${BRANCHES[b2]} 육합(六合)'으로 딱 맞물립니다. 스킨십이나 감정 교류가 자연스럽고, 말하지 않아도 "지금 피곤하구나, 기분이 좋구나"를 눈치채는 편입니다. 같이 시간을 보낼수록 불안보다 편안함이 커져 연애가 길어지거나 결혼 생활로 이어지기 아주 좋은 배치입니다.`
+      : `${palaceLabel}가 '${BRANCHES[b1]}·${BRANCHES[b2]} 육합(六合)'으로 딱 맞물립니다. 말하지 않아도 "지금 지쳤구나, 기분이 좋구나"를 귀신같이 알아채고 자연스럽게 챙겨 주는 사이예요. 같이 밥 먹고 수다만 떨어도 마음이 풀리는, 평생 곁에 두고 싶은 단짝·든든한 편이 되는 배치입니다.`;
   } else if (isSam) {
     score += 6;
-    branchText = `일지가 '${BRANCHES[b1]}·${BRANCHES[b2]} 반합(삼합)'으로 엮여 같은 방향을 바라보는 힘이 큽니다. 취미나 관심사, 앞으로 살고 싶은 그림이 비슷해 같이 무언가를 도모할 때 시너지가 잘 납니다. 연인 사이에서도 좋은 친구 같은 편안함이 바탕에 깔려 있습니다.`;
+    branchText = rel === 'love'
+      ? `일지가 '${BRANCHES[b1]}·${BRANCHES[b2]} 반합(삼합)'으로 엮여 같은 방향을 바라보는 힘이 큽니다. 취미나 관심사, 앞으로 살고 싶은 그림이 비슷해 같이 무언가를 도모할 때 시너지가 잘 납니다. 연인 사이에서도 좋은 친구 같은 편안함이 바탕에 깔려 있습니다.`
+      : `일지가 '${BRANCHES[b1]}·${BRANCHES[b2]} 반합(삼합)'으로 엮여 추구하는 방향과 취향이 잘 맞습니다. 관심사나 여행·소비 코드가 비슷해 같이 모임을 하거나 일을 도모할 때 쿵짝이 잘 맞고 시너지가 크게 나는 관계입니다.`;
   } else if (chung) {
     score -= 3;
-    branchText = `배우자궁(일지)끼리 '${BRANCHES[b1]}${BRANCHES[b2]}충(沖)'이 걸려 있어, 처음 만났을 때의 스파크와 끌림은 아주 강렬합니다. 나랑 정반대의 에너지에 반하기 쉬운 대신, 감정 표현 속도나 생활 습관 차이로 사소한 다툼이 잦을 수 있어요. 이런 궁합은 24시간 내내 붙어 있기보다 각자 일과 취미에 집중하는 시간을 충분히 두면서 만날 때 오히려 애틋함이 오래 갑니다.`;
+    branchText = rel === 'love'
+      ? `${palaceLabel}끼리 '${BRANCHES[b1]}${BRANCHES[b2]}충(沖)'이 걸려 있어, 처음 만났을 때의 스파크와 끌림은 아주 강렬합니다. 나랑 정반대의 에너지에 반하기 쉬운 대신, 감정 표현 속도나 생활 습관 차이로 사소한 다툼이 잦을 수 있어요. 이런 궁합은 24시간 내내 붙어 있기보다 각자 일과 취미에 집중하는 시간을 충분히 두면서 만날 때 오히려 애틋함이 오래 갑니다.`
+      : `${palaceLabel}끼리 '${BRANCHES[b1]}${BRANCHES[b2]}충(沖)'이 걸려 있어, 서로 정반대의 매력과 시각을 가진 사이입니다. 내가 못 보던 부분을 상대가 짚어 주어 자극이 되지만, 생활 방식이나 말투 차이로 부딪힐 수도 있어요. 너무 자주 붙어 지내기보다 적당한 거리를 두고 만날 때 오히려 가장 반갑고 오래 가는 관계입니다.`;
   } else if (isHae) {
     score -= 1;
-    branchText = `일지가 '${BRANCHES[b1]}${BRANCHES[b2]}해(害)'로 만나, 평소엔 잘 지내다가도 사소한 오해나 서운함이 마음속에 조용히 쌓이기 쉽습니다. 겉으로 크게 싸우기보다 혼자 삭이다가 한 번에 터지는 패턴을 조심해야 하므로, 서운한 점은 그날그날 가볍게 털어놓는 습관이 약입니다.`;
+    branchText = `일지가 '${BRANCHES[b1]}${BRANCHES[b2]}해(害)'로 만나, 평소엔 잘 지내다가도 사소한 오해나 서운함이 마음속에 조용히 쌓이기 쉽습니다. 겉으로 크게 싸우기보다 혼자 삭이다가 한 번에 서운함이 터지는 패턴을 조심해야 하므로, 불편한 점은 그날그날 가볍게 털어놓는 습관이 약입니다.`;
   } else if (b1 === b2) {
     score += 3;
-    branchText = `두 분의 일지가 같은 '${BRANCHES[b1]}' 글자라 생활 패턴과 감정선이 무척 비슷합니다. 처음엔 동질감으로 금방 가까워지지만, 단점도 서로 똑같이 보일 수 있어 가끔은 새로운 장소나 여행으로 환기를 시켜 주면 좋습니다.`;
+    branchText = `두 분의 일지가 같은 '${BRANCHES[b1]}' 글자라 생활 패턴과 감정선이 무척 비슷합니다. 처음엔 동질감으로 금방 가까워지지만, 단점도 서로 똑같이 보일 수 있어 가끔은 새로운 장소나 나들이로 기분 전환을 함께하면 좋습니다.`;
   } else {
     score += 3;
-    branchText = `일지 사이에 큰 충돌 없이 무난하게 어우러지는 흐름입니다. 극적인 기복보다는 서로 대화하고 맞춰 가는 만큼 차곡차곡 정이 쌓이는 안정적인 감정 온도를 보입니다.`;
+    branchText = `일지 사이에 큰 충돌 없이 무난하게 어우러지는 흐름입니다. 극적인 기복보다는 서로 대화하고 맞춰 가는 만큼 차곡차곡 정과 신뢰가 쌓이는 안정적인 온도를 보입니다.`;
   }
 
   // 4. 오행 상호 보완 문장
@@ -2009,7 +2034,9 @@ function renderGunghapTab(s1, s2) {
   const totalWoodFire = (s1.oh['목'] + s1.oh['화']) + (s2.oh['목'] + s2.oh['화']);
   let moneyText = '';
   if (totalWoodFire >= 6 && totalEarthMetal >= 5) {
-    moneyText = `아이디어·추진력(목·화)과 현실 감각·돈을 지키는 힘(토·금)이 두 사람 사이에 고르게 섞여 있습니다. 한 사람이 판을 벌이고 실행하면 다른 한 사람이 실속을 챙겨 주는 구조라, 연애를 넘어 동업·사업·결혼 생활에서도 재물 시너지가 꽤 좋습니다.`;
+    moneyText = rel === 'love'
+      ? `아이디어·추진력(목·화)과 현실 감각·돈을 지키는 힘(토·금)이 두 사람 사이에 고르게 섞여 있습니다. 한 사람이 판을 벌이고 실행하면 다른 한 사람이 실속을 챙겨 주는 구조라, 연애를 넘어 동업·사업·결혼 생활에서도 재물 시너지가 꽤 좋습니다.`
+      : `아이디어·추진력(목·화)과 현실 감각·마무리하는 힘(토·금)이 두 사람 사이에 고르게 섞여 있습니다. 한 사람이 판을 벌이고 실행하면 다른 한 사람이 실속을 챙겨 주는 구조라, 함께 일하거나 동업·공동 프로젝트를 꾸릴 때도 재물과 성과 시너지가 꽤 좋습니다.`;
   } else if (totalWoodFire > totalEarthMetal + 2) {
     moneyText = `두 분 다 열정과 추진력이 좋아 돈을 벌고 일을 벌이는 속도는 빠르지만, 기분 좋을 때 통 크게 쓰거나 충동 결정을 내리기 쉽습니다. 큰돈이 오갈 때는 하루만 묵혀서 다시 확인하는 브레이크 역할을 정해 두면 재물이 단단하게 모입니다.`;
   } else {
@@ -2020,16 +2047,17 @@ function renderGunghapTab(s1, s2) {
   const headline = score >= 85 ? '서로를 든든하게 채워 주는 찰떡 궁합' : score >= 76 ? '결이 통하고 보완이 잘 되는 동반자 궁합' : '다름을 인정할수록 깊어지는 조율형 궁합';
 
   // 핵심 총평 3~4줄
-  const coreStory = `${n1}님(${d1}일주 · ${ANIMALS[s1.y.b]}띠)과 ${n2}님(${d2}일주 · ${ANIMALS[s2.y.b]}띠)의 만남은 '${headline}'입니다. ` +
+  const relNoun = rel === 'love' ? '만남' : rel === 'family' ? '가족 인연' : '인연';
+  const coreStory = `${n1}님(${d1}일주 · ${ANIMALS[s1.y.b]}띠)과 ${n2}님(${d2}일주 · ${ANIMALS[s2.y.b]}띠)의 ${relNoun}은 '${headline}'입니다. ` +
     `${stemDiff === 5 ? '천간합의 강한 인연으로 자연스레 마음이 열리고' : s1.d.s === s2.d.s ? '같은 일간 특유의 빠른 공감대와 비슷한 가치관으로' : (GEN_MAP[el1] === el2 || GEN_MAP[el2] === el1) ? '서로 기운을 살려 주는 상생의 흐름 위에서' : '서로 다른 개성이 주는 신선한 자극 속에서'} ` +
-    `${isYuk ? '일상과 감정선까지 부드럽게 맞물리는 편안한 관계로 이어집니다.' : chung ? '강한 스파크와 설렘을 느끼면서도 생활 리듬을 맞춰 가는 과정이 중요한 관계입니다.' : '시간이 지날수록 신뢰와 정이 차곡차곡 쌓여 가는 인연입니다.'}`;
+    `${isYuk ? '일상과 감정선까지 부드럽게 맞물리는 편안한 관계로 이어집니다.' : chung ? (rel === 'love' ? '강한 스파크와 설렘을 느끼면서도 생활 리듬을 맞춰 가는 과정이 중요한 관계입니다.' : '서로 다른 시각으로 자극을 주면서도 적당한 거리와 리듬을 맞춰 갈수록 빛나는 관계입니다.') : '시간이 지날수록 신뢰와 정이 차곡차곡 쌓여 가는 인연입니다.'}`;
 
-  const summary = `[슈퍼말순 궁합] ${n1}(${d1}) × ${n2}(${d2}) | ${score}점 (${headline})`;
+  const summary = `[슈퍼말순 ${relBadge.replace(/^[^\s]+\s/,'')}] ${n1}(${d1}) × ${n2}(${d2}) | ${score}점 (${headline})`;
 
   return `
     <section class="sheet">
       <div class="sheet-title">
-        <span>💞 두 사람 궁합 풀이</span>
+        <span>${relBadge}</span>
         <span style="font-size:12.5px;color:var(--ink-muted)">${d1} × ${d2}</span>
       </div>
 
@@ -2071,7 +2099,7 @@ function renderGunghapTab(s1, s2) {
         <div class="callout warn" style="margin-top:6px">
           <strong>이것만은 꼭 기억해 주세요</strong><br>
           • <strong>다툼 피하는 법</strong>: ${chung ? '감정이 올라왔을 때 바로 결론 내리려 하면 말로 상처 주기 쉬워요. 30분만 각자 숨 고르고 다시 이야기하면 금방 풀립니다.' : s1.d.s === s2.d.s ? '둘 다 자존심이 세서 먼저 굽히기 어색할 때가 있어요. 옳고 그름 따지기보다 "네 기분은 어때?" 한마디가 최고예요.' : '내 기준에서 당연한 것도 상대방에게는 다른 속도로 다가올 수 있어요. 서운한 점은 쌓아두지 말고 가볍게 말로 풀어 주세요.'}<br>
-          • <strong>관계가 더 깊어지는 팁</strong>: ${isYuk ? '이미 기본 호흡이 좋으니 작은 기념일이나 따뜻한 밥 한 끼를 함께 챙기면 평생 갈 인연으로 단단해집니다.' : '각자의 일과 개인 시간을 존중해 주면서 만날 때 더 반갑고 설레는 온도를 유지할 수 있습니다.'}
+          • <strong>관계가 더 깊어지는 팁</strong>: ${isYuk ? (rel === 'love' ? '이미 기본 호흡이 좋으니 작은 기념일이나 따뜻한 밥 한 끼를 함께 챙기면 평생 갈 인연으로 단단해집니다.' : '이미 기본 호흡이 좋으니 가끔 맛있는 밥 한 끼나 커피 한 잔만 함께해도 평생 가는 든든한 내 편이 됩니다.') : (rel === 'love' ? '각자의 일과 개인 시간을 존중해 주면서 만날 때 더 반갑고 설레는 온도를 유지할 수 있습니다.' : '각자의 생활과 선을 존중해 주면서 편하게 안부를 나눌 때 오래도록 부담 없는 좋은 관계가 이어집니다.')}
         </div>
       </div>
 
@@ -2096,6 +2124,17 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 function setGender(who, val) {
   state[who].gender = val;
   document.querySelectorAll(`[data-g="${who}"]`).forEach(b => b.classList.toggle('active', b.dataset.val === val));
+  if (readPerson('p1') && (state.tab !== 'gunghap' || readPerson('p2'))) {
+    runAnalysis();
+  }
+}
+
+function setRelation(val) {
+  state.relation = val;
+  document.querySelectorAll('[data-rel]').forEach(b => b.classList.toggle('active', b.dataset.rel === val));
+  if (state.tab === 'gunghap' && readPerson('p1') && readPerson('p2')) {
+    runAnalysis();
+  }
 }
 
 function setCal(who, val) {
