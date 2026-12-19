@@ -1610,50 +1610,6 @@ function renderSajuTab(saju) {
       </div>
 
       <div class="sec-block">
-        <h3>⚖️ 용신 · 기신 (나를 살리는 글자 vs 흔드는 글자)</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-          <span style="background:rgba(46,125,91,0.12);color:#2E7D5B;border:1px solid rgba(46,125,91,0.35);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">용신(최우선): ${rep.yongsin.yong}</span>
-          <span style="background:var(--gold-soft);color:#8B651E;border:1px solid rgba(201,152,58,0.4);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">희신(도움): ${rep.yongsin.hee}</span>
-          <span style="background:var(--seal-soft);color:#C84B31;border:1px solid rgba(200,75,49,0.35);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">기신(주의): ${rep.yongsin.gi}</span>
-        </div>
-        <p>${rep.yongsin.reason}</p>
-        ${rep.yongsin.johuNote ? `<p style="font-size:13px;color:var(--ink-muted)">${rep.yongsin.johuNote}</p>` : ''}
-      </div>
-
-      <div class="sec-block">
-        <h3>🧩 십성(육친) 분포 · 관계 & 자리별 인연</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-          ${Object.entries(rep.tenRel.detail).filter(([,v]) => v > 0).map(([k,v]) => `<span style="background:var(--paper-2);border:1px solid var(--line);padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600">${k} ${v}</span>`).join('')}
-        </div>
-        ${rep.tenRel.patterns.length ? `<ul>${rep.tenRel.patterns.map(pt => `<li><strong>${pt.name}</strong> — ${pt.desc}</li>`).join('')}</ul>` : ''}
-        <p style="font-size:13px;font-weight:700;margin:10px 0 4px">📌 궁성(자리)별 육친 덕과 현실 흐름</p>
-        <ul>${rep.tenRel.palaceLines.map(ln => `<li>${ln}</li>`).join('')}</ul>
-      </div>
-
-      <div class="sec-block">
-        <h3>⚡ 지지 합·충·형·파·해 (사건과 이동수)</h3>
-        ${rep.branchRels.length
-          ? `<ul>${rep.branchRels.map(r => `<li><span style="display:inline-block;padding:1px 6px;border-radius:6px;background:${r.color};color:#fff;font-size:11px;font-weight:700;margin-right:5px">${r.badge}</span><strong>${r.pairLabel}</strong> — ${r.desc}</li>`).join('')}</ul>`
-          : `<p>원국 내 지지끼리 정면 충돌(충·형)이나 묶임(합)이 크게 걸리지 않아, 외부 사건에 휘둘리기보다 내가 세운 계획대로 차분히 밀고 나가는 안정형 구조입니다.</p>`}
-      </div>
-
-      <div class="sec-block">
-        <h3>🕳️ 공망(空亡 · 비어 있는 자리)</h3>
-        <p>일주 기준 공망 글자는 <strong>${BRANCHES[rep.gongmang.gm1]}(${BRANCHES_HAN[rep.gongmang.gm1]}) · ${BRANCHES[rep.gongmang.gm2]}(${BRANCHES_HAN[rep.gongmang.gm2]})</strong>입니다.</p>
-        ${rep.gongmang.hits.length
-          ? `<ul>${rep.gongmang.hits.map(h => `<li><strong>${h.key} [${BRANCHES[h.b]} 공망]</strong> — ${h.desc} ${h.haegong ? '<em>(다만 원국 다른 글자와 합·충으로 공망이 풀려 실제 막힘보다 전환의 계기로 작용합니다.)</em>' : ''}</li>`).join('')}</ul>`
-          : `<p>원국 네 기둥에는 공망에 걸린 자리가 없어 현실 감각과 실행력이 꽉 차 있습니다.</p>`}
-        ${rep.gongmang.nextGmYears.length ? `<div class="callout" style="margin-top:8px"><strong>주의할 공망 해(세운):</strong> <strong>${rep.gongmang.nextGmYears.join(' · ')}</strong>에는 공망 기운이 들어오니 큰 돈 투자·보증·무리한 확장은 한 박자 쉬어 가는 게 좋습니다.</div>` : ''}
-      </div>
-
-      <div class="sec-block">
-        <h3>🪞 지장간 속마음 & 신살 실제 발현</h3>
-        <p>${rep.innerShinsal.innerVoice}</p>
-        <ul>${rep.innerShinsal.hiddenLines.map(ln => `<li>${ln}</li>`).join('')}</ul>
-        ${rep.innerShinsal.shinsalApplied.length ? `<p style="font-size:13px;font-weight:700;margin:10px 0 4px">✨ 타고난 신살의 실제 쓰임새</p><ul>${rep.innerShinsal.shinsalApplied.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
-      </div>
-
-      <div class="sec-block">
         <h3>오행 균형</h3>
         <div class="oheng-bars">${bars}</div>
         <div class="callout">
@@ -1726,6 +1682,50 @@ function renderSajuTab(saju) {
           <strong>${rep.bestDaeun.age}세 ~ ${rep.bestDaeun.age + 9}세 (${rep.bestDaeun.year}년 ~ ${rep.bestDaeun.year + 9}년 · ${STEMS[rep.bestDaeun.stem]}${BRANCHES[rep.bestDaeun.branch]} 대운)</strong><br>
           사주에서 꼭 필요한 기운(${rep.helpElTarget})과 재물·안정(${rep.bestDaeun.tenS}·${rep.bestDaeun.tenB})이 함께 들어와, 그동안 뿌린 씨앗이 가장 크게 자리 잡는 시기입니다.
         </div>
+      </div>
+
+      <div class="sec-block">
+        <h3>⚖️ 용신 · 기신 (나를 살리는 글자 vs 흔드는 글자)</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+          <span style="background:rgba(46,125,91,0.12);color:#2E7D5B;border:1px solid rgba(46,125,91,0.35);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">용신(최우선): ${rep.yongsin.yong}</span>
+          <span style="background:var(--gold-soft);color:#8B651E;border:1px solid rgba(201,152,58,0.4);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">희신(도움): ${rep.yongsin.hee}</span>
+          <span style="background:var(--seal-soft);color:#C84B31;border:1px solid rgba(200,75,49,0.35);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">기신(주의): ${rep.yongsin.gi}</span>
+        </div>
+        <p>${rep.yongsin.reason}</p>
+        ${rep.yongsin.johuNote ? `<p style="font-size:13px;color:var(--ink-muted)">${rep.yongsin.johuNote}</p>` : ''}
+      </div>
+
+      <div class="sec-block">
+        <h3>🧩 십성(육친) 분포 · 관계 & 자리별 인연</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+          ${Object.entries(rep.tenRel.detail).filter(([,v]) => v > 0).map(([k,v]) => `<span style="background:var(--paper-2);border:1px solid var(--line);padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600">${k} ${v}</span>`).join('')}
+        </div>
+        ${rep.tenRel.patterns.length ? `<ul>${rep.tenRel.patterns.map(pt => `<li><strong>${pt.name}</strong> — ${pt.desc}</li>`).join('')}</ul>` : ''}
+        <p style="font-size:13px;font-weight:700;margin:10px 0 4px">📌 궁성(자리)별 육친 덕과 현실 흐름</p>
+        <ul>${rep.tenRel.palaceLines.map(ln => `<li>${ln}</li>`).join('')}</ul>
+      </div>
+
+      <div class="sec-block">
+        <h3>⚡ 지지 합·충·형·파·해 (사건과 이동수)</h3>
+        ${rep.branchRels.length
+          ? `<ul>${rep.branchRels.map(r => `<li><span style="display:inline-block;padding:1px 6px;border-radius:6px;background:${r.color};color:#fff;font-size:11px;font-weight:700;margin-right:5px">${r.badge}</span><strong>${r.pairLabel}</strong> — ${r.desc}</li>`).join('')}</ul>`
+          : `<p>원국 내 지지끼리 정면 충돌(충·형)이나 묶임(합)이 크게 걸리지 않아, 외부 사건에 휘둘리기보다 내가 세운 계획대로 차분히 밀고 나가는 안정형 구조입니다.</p>`}
+      </div>
+
+      <div class="sec-block">
+        <h3>🕳️ 공망(空亡 · 비어 있는 자리)</h3>
+        <p>일주 기준 공망 글자는 <strong>${BRANCHES[rep.gongmang.gm1]}(${BRANCHES_HAN[rep.gongmang.gm1]}) · ${BRANCHES[rep.gongmang.gm2]}(${BRANCHES_HAN[rep.gongmang.gm2]})</strong>입니다.</p>
+        ${rep.gongmang.hits.length
+          ? `<ul>${rep.gongmang.hits.map(h => `<li><strong>${h.key} [${BRANCHES[h.b]} 공망]</strong> — ${h.desc} ${h.haegong ? '<em>(다만 원국 다른 글자와 합·충으로 공망이 풀려 실제 막힘보다 전환의 계기로 작용합니다.)</em>' : ''}</li>`).join('')}</ul>`
+          : `<p>원국 네 기둥에는 공망에 걸린 자리가 없어 현실 감각과 실행력이 꽉 차 있습니다.</p>`}
+        ${rep.gongmang.nextGmYears.length ? `<div class="callout" style="margin-top:8px"><strong>주의할 공망 해(세운):</strong> <strong>${rep.gongmang.nextGmYears.join(' · ')}</strong>에는 공망 기운이 들어오니 큰 돈 투자·보증·무리한 확장은 한 박자 쉬어 가는 게 좋습니다.</div>` : ''}
+      </div>
+
+      <div class="sec-block">
+        <h3>🪞 지장간 속마음 & 신살 실제 발현</h3>
+        <p>${rep.innerShinsal.innerVoice}</p>
+        <ul>${rep.innerShinsal.hiddenLines.map(ln => `<li>${ln}</li>`).join('')}</ul>
+        ${rep.innerShinsal.shinsalApplied.length ? `<p style="font-size:13px;font-weight:700;margin:10px 0 4px">✨ 타고난 신살의 실제 쓰임새</p><ul>${rep.innerShinsal.shinsalApplied.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
       </div>
 
       <div class="sec-block">
