@@ -587,6 +587,234 @@ const CTRL_MAP = { '목':'토', '토':'수', '수':'화', '화':'금', '금':'�
 const UNSEONG_NAMES = ['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'];
 const UNSEONG_START = [11, 6, 2, 9, 2, 9, 5, 0, 8, 3]; // 갑~계 장생지
 const JIJANGGAN = ['임·계','계·신·기','무·병·갑','갑·을','을·계·무','무·경·병','병·기·정','정·을·기','무·임·경','경·신','신·정·무','무·갑·임'];
+const JIJANGGAN_STEMS = [
+  [8,9], [9,7,5], [4,2,0], [0,1], [1,9,4], [4,6,2],
+  [2,5,3], [3,1,5], [4,8,6], [6,7], [7,3,4], [4,0,8]
+];
+
+// ===== 1~5번 전문 사주 관법 계산 함수 =====
+function analyzeGongmang(saju) {
+  const diff = (saju.d.b - saju.d.s + 12) % 12;
+  const gm1 = (diff + 10) % 12;
+  const gm2 = (diff + 11) % 12;
+  const gmSet = [gm1, gm2];
+
+  const targets = [
+    { key: '년지(초년·조상)', p: saju.y, desc: '조상·가문 덕이나 초년 환경이 비어 있어 일찍 독립하거나 내 힘으로 터전을 잡는 자수성가형이 많습니다.' },
+    { key: '월지(부모·직장)', p: saju.m, desc: '부모·직장의 울타리 안에서 초반에 허무함을 느끼기 쉬우나, 남과 다른 전문 기술·자격·독립 분야로 가면 오히려 크게 빛을 봅니다.' }
+  ];
+  if (saju.h) {
+    targets.push({ key: '시지(자식·말년)', p: saju.h, desc: '자녀나 노후 기대에 매달리기보다, 내 노후 자산·취미·자립 기반을 일찍 따로 챙길수록 말년이 훨씬 편안합니다.' });
+  }
+
+  const allBranches = [saju.y.b, saju.m.b, saju.d.b];
+  if (saju.h) allBranches.push(saju.h.b);
+  const yukMap = [1,0,11,10,9,8,7,6,5,4,3,2];
+
+  const hits = [];
+  targets.forEach(t => {
+    if (gmSet.includes(t.p.b)) {
+      const b = t.p.b;
+      const haegong = allBranches.some(ob => ob !== b && (ob === (b + 6) % 12 || ob === yukMap[b]));
+      hits.push({ key: t.key, b, desc: t.desc, haegong });
+    }
+  });
+
+  const nextGmYears = [];
+  for (let y = 2026; y <= 2037; y++) {
+    const yb = ((y - 4) % 12 + 12) % 12;
+    if (gmSet.includes(yb)) {
+      const ys = ((y - 4) % 10 + 10) % 10;
+      nextGmYears.push(`${y}년(${STEMS[ys]}${BRANCHES[yb]})`);
+    }
+  }
+
+  return { gm1, gm2, gmSet, hits, nextGmYears };
+}
+
+function analyzeBranchRelations(saju) {
+  const list = [
+    { pos: '년지', b: saju.y.b },
+    { pos: '월지', b: saju.m.b },
+    { pos: '일지', b: saju.d.b }
+  ];
+  if (saju.h) list.push({ pos: '시지', b: saju.h.b });
+
+  const yukMap = [1,0,11,10,9,8,7,6,5,4,3,2];
+  const paPairs = [[0,9],[1,4],[2,11],[3,6],[5,8],[7,10]];
+  const haePairs = [[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]];
+  const hyungPairs = [[2,5],[5,8],[2,8],[1,10],[10,7],[1,7],[0,3]];
+  const selfHyung = [4,6,9,11];
+  const samhapGroups = [
+    { name: '인오술(화국)', members: [2,6,10], desc: '추진력과 열정이 한곳으로 뭉쳐 큰 판을 벌이는 합입니다.' },
+    { name: '사유축(금국)', members: [5,9,1], desc: '실속과 결단력이 모여 돈·계약·전문성을 다지는 합입니다.' },
+    { name: '신자진(수국)', members: [8,0,4], desc: '지혜와 유연한 처세·기획력이 배가되는 합입니다.' },
+    { name: '해묘미(목국)', members: [11,3,7], desc: '새로운 시작과 인덕·창의력이 자연스럽게 이어지는 합입니다.' }
+  ];
+
+  const relations = [];
+  const hasPair = (pairs, a, b) => pairs.some(([x,y]) => (x===a&&y===b)||(x===b&&y===a));
+
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const A = list[i], B = list[j];
+      const pairLabel = `${A.pos}(${BRANCHES[A.b]}) · ${B.pos}(${BRANCHES[B.b]})`;
+      const charPair = `${BRANCHES[A.b]}${BRANCHES[B.b]}`;
+
+      if (yukMap[A.b] === B.b) {
+        relations.push({ type: '육합(六合)', badge: '합', color: '#2E7D5B', pairLabel, desc: `${charPair} 육합 — 두 기운이 단단히 맞물려 타협과 협력이 잘 이루어집니다. ${B.pos==='일지'||A.pos==='일지' ? '배우자·가까운 사람과 정이 깊고 인연이 붙는 구조입니다.' : '주변의 도움으로 일이 수월하게 풀립니다.'}` });
+      }
+      if ((A.b + 6) % 12 === B.b) {
+        relations.push({ type: '충(沖)', badge: '충', color: '#C84B31', pairLabel, desc: `${charPair} 충 — 한곳에 오래 머물기보다 이사·이직·업종 전환 등 움직임과 변화가 잦습니다. ${B.pos==='일지'||A.pos==='일지' ? '배우자·가정 내 감정 충돌이나 생활 패턴 변화가 올 수 있어 서로 한 발 물러서는 여유가 약입니다.' : '기존 틀을 깨고 새 판을 짤 때 오히려 크게 발전합니다.'}` });
+      }
+      if (hasPair(hyungPairs, A.b, B.b) || (A.b === B.b && selfHyung.includes(A.b))) {
+        relations.push({ type: '형(刑)', badge: '형', color: '#B8862D', pairLabel, desc: `${charPair} 형 — 스스로 기준이 높고 예민해 마음고생·시비나 건강(수술·피로) 관리를 신경 써야 합니다. 대신 의료·법무·미용·교정처럼 '고치고 다듬는 전문직'으로 쓰면 최고의 실력이 됩니다.` });
+      }
+      if (hasPair(paPairs, A.b, B.b)) {
+        relations.push({ type: '파(破)', badge: '파', color: '#7D6A54', pairLabel, desc: `${charPair} 파 — 잘 가던 일도 막판에 사소한 변수로 어긋나기 쉬워 마무리 확인과 계약서 재점검이 필수입니다.` });
+      }
+      if (hasPair(haePairs, A.b, B.b)) {
+        relations.push({ type: '해(害)', badge: '해', color: '#646D7A', pairLabel, desc: `${charPair} 해 — 가까운 사람 사이에서 서운함이 쌓이거나 뒤늦게 오해가 생기기 쉬워, 말은 아끼고 선은 분명히 긋는 게 좋습니다.` });
+      }
+    }
+  }
+
+  const branchSet = new Set(list.map(x => x.b));
+  samhapGroups.forEach(g => {
+    const matched = g.members.filter(m => branchSet.has(m));
+    if (matched.length === 3) {
+      relations.unshift({ type: '삼합(三合)', badge: '삼합', color: '#2E7D5B', pairLabel: g.name, desc: `원국에 ${g.name} 삼합이 완성되어 ${g.desc}` });
+    } else if (matched.length === 2 && matched.includes(g.members[1])) {
+      relations.push({ type: '반합(半合)', badge: '반합', color: '#2E7D5B', pairLabel: matched.map(m=>BRANCHES[m]).join('·'), desc: `${g.name}의 중심 글자가 살아 있어 ${g.desc}` });
+    }
+  });
+
+  return relations;
+}
+
+function analyzeYongsin(saju, prof) {
+  const { myEl, strength } = prof;
+  const mb = saju.m.b;
+  const isWinter = [11, 0, 1].includes(mb);
+  const isSummer = [5, 6, 7].includes(mb);
+  const helpEl = Object.keys(GEN_MAP).find(k => GEN_MAP[k] === myEl);
+  const outEl = GEN_MAP[myEl];
+  const wealthEl = CTRL_MAP[myEl];
+  const officerEl = Object.keys(CTRL_MAP).find(k => CTRL_MAP[k] === myEl);
+
+  let yong, hee, gi, reason;
+  if (strength === '신강(身強)') {
+    yong = saju.oh[outEl] === 0 ? outEl : (saju.oh[wealthEl] <= saju.oh[officerEl] ? wealthEl : outEl);
+    hee = (yong === outEl) ? wealthEl : outEl;
+    gi = myEl;
+    reason = `일간(${myEl}) 기운이 강하게 잡힌 <strong>신강</strong> 사주라, 넘치는 에너지를 밖으로 풀어 돈과 결과물로 바꾸는 <strong>${yong}</strong>(용신)과 <strong>${hee}</strong>(희신)이 들어올 때 운이 확 열립니다. 반대로 내 고집을 더 키우는 <strong>${gi}</strong> 기운이 과해지면 독선이나 손실로 번질 수 있습니다.`;
+  } else if (strength === '신약(身弱)') {
+    yong = saju.oh[helpEl] <= saju.oh[myEl] ? helpEl : myEl;
+    hee = (yong === helpEl) ? myEl : helpEl;
+    gi = officerEl;
+    reason = `일간(${myEl}) 힘이 여린 <strong>신약</strong> 사주라, 나를 생해 주고 받쳐 주는 <strong>${yong}</strong>(용신)과 <strong>${hee}</strong>(희신) 기운이 꼭 필요합니다. 반대로 나를 누르고 부담을 주는 <strong>${gi}</strong> 기운이 몰릴 때는 체력과 멘탈 관리를 우선해야 합니다.`;
+  } else {
+    yong = isWinter ? '화' : isSummer ? '수' : wealthEl;
+    hee = isWinter ? '목' : isSummer ? '금' : outEl;
+    gi = isWinter ? '수' : isSummer ? '화' : officerEl;
+    reason = `기운이 한쪽으로 크게 치우치지 않은 <strong>중화</strong> 사주라, 태어난 계절의 온도 균형(조후)과 재물 흐름을 잡아 주는 <strong>${yong}</strong>(용신)·<strong>${hee}</strong>(희신)을 쓰면 안정적으로 크게 성장합니다.`;
+  }
+
+  let johuNote = '';
+  if (isWinter && yong !== '화') johuNote = '한겨울(해·자·축월) 출생이라 따뜻한 <strong>화(火)</strong> 기운이 함께 들어올 때 마음이 녹고 귀인이 붙습니다.';
+  else if (isSummer && yong !== '수') johuNote = '한여름(사·오·미월) 출생이라 열기를 식혀 주는 <strong>수(水)</strong> 기운이 곁에 있을 때 판단력이 맑아집니다.';
+
+  return { yong, hee, gi, reason, johuNote };
+}
+
+function analyzeTenRelations(saju, prof) {
+  const ds = saju.d.s;
+  const detail = { '비견':0,'겁재':0,'식신':0,'상관':0,'편재':0,'정재':0,'편관':0,'정관':0,'편인':0,'정인':0 };
+  const pillars = [saju.y, saju.m, saju.d];
+  if (saju.h) pillars.push(saju.h);
+
+  pillars.forEach((p, idx) => {
+    if (idx !== 2) detail[getTenGod(ds, p.s)]++;
+    detail[getTenGod(ds, BRANCH_MAIN_STEM[p.b])]++;
+  });
+
+  const { counts } = prof;
+  const patterns = [];
+  if (counts.식상 >= 1 && counts.재성 >= 1) {
+    patterns.push({ name: '식상생재(食傷生財)', desc: '내 재주·말·감각을 바로 매출과 돈으로 연결하는 실전형 재물 구조입니다.' });
+  }
+  if (counts.관성 >= 1 && counts.인성 >= 1) {
+    patterns.push({ name: '관인상생(官印相生)', desc: '책임감과 자격·문서 운이 서로 받쳐 주어 자리와 명예가 안정적으로 올라갑니다.' });
+  }
+  if (counts.재성 >= 1 && counts.관성 >= 1) {
+    patterns.push({ name: '재생관(財生官)', desc: '번 돈과 실적이 내 신용·직위·사업 규모로 이어지는 선순환이 있습니다.' });
+  }
+  if (detail['상관'] >= 1 && detail['정관'] >= 1) {
+    patterns.push({ name: '상관견관(傷官見官)', desc: '옳은 말도 직설적으로 해 윗사람·규칙과 부딪치기 쉽지만, 내 간판을 걸고 전문직·1인 사업으로 풀면 독보적인 경쟁력이 됩니다.' });
+  }
+  if (detail['편관'] >= 1 && counts.인성 >= 1) {
+    patterns.push({ name: '살인상생(殺印相生)', desc: '어려운 위기나 압박이 와도 특유의 지혜와 배짱으로 오히려 더 큰 자리로 뒤집는 힘입니다.' });
+  }
+  if (counts.비겁 >= 3 && counts.재성 >= 1) {
+    patterns.push({ name: '비겁쟁재(比劫爭財)', desc: '주변에 사람·경쟁자가 많아 돈이 나뉘기 쉬우니 동업·보증·금전 거래는 문서로 명확히 선을 그어야 합니다.' });
+  }
+  if (counts.재성 === 0) patterns.push({ name: '무재(無財) 구조', desc: '원국에 재성이 드러나지 않아 투기보다 전문 기술·직장·문서 자산으로 모을 때 훨씬 안전합니다.' });
+  if (counts.관성 === 0) patterns.push({ name: '무관(無官) 구조', desc: '남의 눈치 보며 통제받는 조직보다 자유로운 환경·내 사업에서 능력이 두 배로 살아납니다.' });
+
+  const yTen = getTenGod(ds, saju.y.s);
+  const mTenB = getTenGod(ds, BRANCH_MAIN_STEM[saju.m.b]);
+  const dTenB = getTenGod(ds, BRANCH_MAIN_STEM[saju.d.b]);
+  const hTenB = saju.h ? getTenGod(ds, BRANCH_MAIN_STEM[saju.h.b]) : null;
+
+  const palaceLines = [
+    `<strong>초년·조상 자리(년간 ${yTen})</strong>: 어릴 적부터 ${yTen==='비견'||yTen==='겁재'?'자립심과 경쟁 환경 속에서 일찍 철이 들기 쉬웠고':yTen==='편재'||yTen==='정재'?'현실 감각과 돈의 흐름을 일찍 눈뜨는 편이었고':yTen==='식신'||yTen==='상관'?'재주와 표현력이 일찍 드러났고':'배움·규칙 속에서 바르게 자라는 환경이었고'},`,
+    `<strong>부모·사회 자리(월지 ${mTenB})</strong>: 사회에 나와서는 ${mTenB==='식신'||mTenB==='상관'?'내 감각과 실력으로 판을 여는':mTenB==='편재'||mTenB==='정재'?'실적과 수익 중심으로 승부 보는':mTenB==='편관'||mTenB==='정관'?'책임과 자리·신뢰로 인정받는':mTenB==='편인'||mTenB==='정인'?'지식·자격·기획력으로 승부하는':'내 힘으로 독립해 나가는'} 기운이 가장 크게 작용합니다.`,
+    `<strong>배우자 자리(일지 ${dTenB})</strong>: 가장 가까운 인연과는 ${dTenB==='비견'||dTenB==='겁재'?'친구처럼 동등하지만 자존심 싸움은 줄여야 오래가고':dTenB==='식신'||dTenB==='상관'?'내가 챙겨 주고 표현하는 정이 깊은 관계가 많고':dTenB==='편재'||dTenB==='정재'?'현실적인 생활력과 살림·사업 감각을 함께 나누고':dTenB==='편관'||dTenB==='정관'?'듬직하고 기준이 분명한 인연이 붙기 쉽고':'나를 따뜻하게 감싸 주고 조언해 주는 인연과 편안합니다'}.`
+  ];
+  if (hTenB) {
+    palaceLines.push(`<strong>자식·말년 자리(시지 ${hTenB})</strong>: 말년에는 ${hTenB==='식신'||hTenB==='상관'?'하고 싶은 활동과 손재주·자녀 복으로 활력이 넘치고':hTenB==='편재'||hTenB==='정재'?'재물 관리와 실속이 탄탄히 남고':hTenB==='편인'||hTenB==='정인'?'편안한 안식과 지혜로운 노후를 누리게':'끝까지 내 자존과 독립심을 지키는'} 흐름입니다.`);
+  }
+
+  return { detail, patterns, palaceLines };
+}
+
+function analyzeInnerAndShinsal(saju, shinsalList) {
+  const ds = saju.d.s;
+  const hiddenText = (b, label) => {
+    const stems = JIJANGGAN_STEMS[b] || [];
+    const tenNames = [...new Set(stems.map(st => getTenGod(ds, st)))];
+    return `<strong>${label}(${BRANCHES[b]})</strong> 속 지장간에는 <strong>${tenNames.join(' · ')}</strong> 기운이 숨어 있습니다.`;
+  };
+
+  const dStems = JIJANGGAN_STEMS[saju.d.b] || [];
+  const dHiddenTens = [...new Set(dStems.map(st => getTenGod(ds, st)))];
+  let innerVoice = `겉으로 드러난 일간 모습 뒤, 배우자·속마음 자리(${BRANCHES[saju.d.b]}) 안쪽에는 <strong>${dHiddenTens.join('·')}</strong>의 본심이 깔려 있어, `;
+  if (dHiddenTens.includes('편재') || dHiddenTens.includes('정재')) innerVoice += '결국 현실적인 계산과 실속을 정확히 따지고 움직입니다.';
+  else if (dHiddenTens.includes('식신') || dHiddenTens.includes('상관')) innerVoice += '속으로 아이디어가 계속 솟고 내 방식대로 표현하고 싶은 욕구가 강합니다.';
+  else if (dHiddenTens.includes('편관') || dHiddenTens.includes('정관')) innerVoice += '남들 앞에서는 내색 안 해도 체면과 책임감을 끝까지 지키려 애씁니다.';
+  else if (dHiddenTens.includes('편인') || dHiddenTens.includes('정인')) innerVoice += '혼자 조용히 곱씹으며 상처받지 않으려고 마음을 단단히 방어하는 면이 있습니다.';
+  else innerVoice += '누구에게도 지기 싫고 내 중심을 지키려는 자존심이 단단합니다.';
+
+  const hiddenLines = [
+    hiddenText(saju.m.b, '사회·직업 자리 월지'),
+    hiddenText(saju.d.b, '속마음·배우자 자리 일지')
+  ];
+  if (saju.h) hiddenLines.push(hiddenText(saju.h.b, '미래·자식 자리 시지'));
+
+  const shinsalApplied = shinsalList.map(s => {
+    if (s === '도화살') return '<strong>도화살</strong> — 사람 시선을 끄는 호감과 매력이 있어 대면 서비스·방송·뷰티·영업에서 인기가 돈으로 이어집니다.';
+    if (s === '역마살') return '<strong>역마살</strong> — 한 자리에 가만히 있으면 답답하고, 이동·유통·온라인·출장처럼 움직이는 일에서 운이 크게 트입니다.';
+    if (s === '천을귀인') return '<strong>천을귀인</strong> — 위기 때마다 신기하게 도와주는 손길이 붙어 큰 흉을 피해 가는 복이 있습니다.';
+    if (s === '문창귀인') return '<strong>문창귀인</strong> — 말과 글, 기획과 학습 센스가 좋아 문서·자격증·콘텐츠로 밥벌이하는 힘이 강합니다.';
+    if (s === '화개살') return '<strong>화개살</strong> — 예술적 감각과 직관이 예리해 남들이 못 보는 디테일을 살리는 전문 분야에 강합니다.';
+    if (s === '홍염살') return '<strong>홍염살</strong> — 은근하고 다정한 분위기로 사람 마음을 얻어 단골과 팬을 만들기 좋습니다.';
+    if (s === '백호대살') return '<strong>백호대살</strong> — 승부처에서 엄청난 집중력과 돌파력을 발휘하니 평소 안전·휴식만 챙기면 크게 성취합니다.';
+    if (s === '괴강살') return '<strong>괴강살</strong> — 결단력과 카리스마가 남달라 남 밑보다 직접 리더·오너로 설 때 제 힘을 발휘합니다.';
+    return `<strong>${s}</strong> — ${SHINSAL_EXPLAIN[s] || ''}`;
+  });
+
+  return { innerVoice, hiddenLines, shinsalApplied };
+}
 
 function get12Unseong(dStem, branch) {
   const start = UNSEONG_START[dStem];
@@ -1155,6 +1383,13 @@ function buildSajuReport(saju) {
   });
   const shinsalList = [...allShinsal];
 
+  // 1~5번 전문 관법 분석 결합
+  const gongmang = analyzeGongmang(saju);
+  const branchRels = analyzeBranchRelations(saju);
+  const yongsin = analyzeYongsin(saju, prof);
+  const tenRel = analyzeTenRelations(saju, prof);
+  const innerShinsal = analyzeInnerAndShinsal(saju, shinsalList);
+
   const baseY = saju.solar.y;
   const dChungB = (saju.d.b + 6) % 12;
   const mChungB = (saju.m.b + 6) % 12;
@@ -1199,13 +1434,19 @@ function buildSajuReport(saju) {
     if (du.age < 20 || du.age > 70) return;
     let sc = 0;
     const dElS = STEM_EL[du.stem], dElB = BRANCH_EL[du.branch];
-    if (dElS === helpElTarget) sc += 3;
-    if (dElB === helpElTarget) sc += 3;
+    if (dElS === yongsin.yong) sc += 3.5;
+    if (dElB === yongsin.yong) sc += 3.5;
+    if (dElS === yongsin.hee) sc += 1.5;
+    if (dElB === yongsin.hee) sc += 1.5;
     if (du.tenS === '정재' || du.tenS === '편재' || du.tenB === '정재' || du.tenB === '편재') sc += 2;
     if (du.tenS === '정관' || du.tenB === '정관') sc += 1.5;
     if (du.branch === dChungB) sc -= 2;
     if (sc > bestScore) { bestScore = sc; bestDaeun = du; }
   });
+
+  const yongTarget = yongsin.yong;
+  const luckyYong = LUCKY_GUIDE[yongTarget];
+  const goodSurnameYong = SURNAME_BY_EL[yongTarget];
 
   return {
     prof, dm, maxEl, minEl, zeroEls, personalityExtras,
@@ -1213,13 +1454,14 @@ function buildSajuReport(saju) {
     moneyText, moneyLeak, moneyTip,
     loveText, childText,
     weakEl, healthWeak, healthExcess,
-    goodAnimals, badAnimal, helpElTarget, goodSurname, careSurname,
+    goodAnimals, badAnimal, helpElTarget: yongTarget, goodSurname: goodSurnameYong, careSurname,
     pickedPast, pickedFuture, bestDaeun,
-    lucky, shinsalList
+    lucky: luckyYong, shinsalList,
+    gongmang, branchRels, yongsin, tenRel, innerShinsal
   };
 }
 
-function renderPillarHTML(label, p, saju, isMe) {
+function renderPillarHTML(label, p, saju, isMe, gmSet) {
   if (!p) {
     return `<div class="pillar"><div class="pillar-pos">${label}</div><div class="pillar-ten">-</div><div class="char-box" style="background:#CCC;color:#666"><span class="char-han">?</span><span class="char-kor">모름</span></div><div class="char-box" style="background:#CCC;color:#666"><span class="char-han">?</span><span class="char-kor">모름</span></div><div class="pillar-ten">-</div><div style="font-size:10px;color:#888">-</div></div>`;
   }
@@ -1228,6 +1470,7 @@ function renderPillarHTML(label, p, saju, isMe) {
   const tb = getTenGod(dStem, BRANCH_MAIN_STEM[p.b]);
   const unseong = get12Unseong(dStem, p.b);
   const jjg = JIJANGGAN[p.b];
+  const isGm = !isMe && gmSet && gmSet.includes(p.b);
   return `
     <div class="pillar ${isMe ? 'me' : ''}">
       <div class="pillar-pos">${label}</div>
@@ -1243,6 +1486,7 @@ function renderPillarHTML(label, p, saju, isMe) {
       <div class="pillar-ten">${tb}</div>
       <div style="font-size:10.5px;color:#5C5952;margin-top:3px;font-weight:600">${unseong}</div>
       <div style="font-size:10px;color:#8A8479">${jjg}</div>
+      ${isGm ? `<div style="margin-top:3px;display:inline-block;padding:1px 6px;border-radius:999px;background:rgba(200,75,49,0.12);color:#C84B31;font-size:10px;font-weight:700">공망</div>` : ''}
     </div>
   `;
 }
@@ -1279,13 +1523,55 @@ function renderSajuTab(saju) {
       </p>
 
       <div class="pillars">
-        ${renderPillarHTML('시주', saju.h, saju, false)}
-        ${renderPillarHTML('일주(나)', saju.d, saju, true)}
-        ${renderPillarHTML('월주', saju.m, saju, false)}
-        ${renderPillarHTML('년주', saju.y, saju, false)}
+        ${renderPillarHTML('시주', saju.h, saju, false, rep.gongmang.gmSet)}
+        ${renderPillarHTML('일주(나)', saju.d, saju, true, rep.gongmang.gmSet)}
+        ${renderPillarHTML('월주', saju.m, saju, false, rep.gongmang.gmSet)}
+        ${renderPillarHTML('년주', saju.y, saju, false, rep.gongmang.gmSet)}
       </div>
 
-      ${rep.shinsalList.length ? `<div class="sec-block"><h3>✨ 타고난 신살(神殺)</h3><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${rep.shinsalList.map(s => `<span style="background:var(--gold-soft);border:1px solid rgba(201,152,58,0.4);padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700">${s}</span>`).join('')}</div><ul>${rep.shinsalList.map(s => `<li><strong>${s}</strong> — ${SHINSAL_EXPLAIN[s] || ''}</li>`).join('')}</ul></div>` : ''}
+      <div class="sec-block">
+        <h3>⚖️ 용신 · 기신 (나를 살리는 글자 vs 흔드는 글자)</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+          <span style="background:rgba(46,125,91,0.12);color:#2E7D5B;border:1px solid rgba(46,125,91,0.35);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">용신(최우선): ${rep.yongsin.yong}</span>
+          <span style="background:var(--gold-soft);color:#8B651E;border:1px solid rgba(201,152,58,0.4);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">희신(도움): ${rep.yongsin.hee}</span>
+          <span style="background:var(--seal-soft);color:#C84B31;border:1px solid rgba(200,75,49,0.35);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">기신(주의): ${rep.yongsin.gi}</span>
+        </div>
+        <p>${rep.yongsin.reason}</p>
+        ${rep.yongsin.johuNote ? `<p style="font-size:13px;color:var(--ink-muted)">${rep.yongsin.johuNote}</p>` : ''}
+      </div>
+
+      <div class="sec-block">
+        <h3>🧩 십성(육친) 분포 · 관계 & 자리별 인연</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+          ${Object.entries(rep.tenRel.detail).filter(([,v]) => v > 0).map(([k,v]) => `<span style="background:var(--paper-2);border:1px solid var(--line);padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600">${k} ${v}</span>`).join('')}
+        </div>
+        ${rep.tenRel.patterns.length ? `<ul>${rep.tenRel.patterns.map(pt => `<li><strong>${pt.name}</strong> — ${pt.desc}</li>`).join('')}</ul>` : ''}
+        <p style="font-size:13px;font-weight:700;margin:10px 0 4px">📌 궁성(자리)별 육친 덕과 현실 흐름</p>
+        <ul>${rep.tenRel.palaceLines.map(ln => `<li>${ln}</li>`).join('')}</ul>
+      </div>
+
+      <div class="sec-block">
+        <h3>⚡ 지지 합·충·형·파·해 (사건과 이동수)</h3>
+        ${rep.branchRels.length
+          ? `<ul>${rep.branchRels.map(r => `<li><span style="display:inline-block;padding:1px 6px;border-radius:6px;background:${r.color};color:#fff;font-size:11px;font-weight:700;margin-right:5px">${r.badge}</span><strong>${r.pairLabel}</strong> — ${r.desc}</li>`).join('')}</ul>`
+          : `<p>원국 내 지지끼리 정면 충돌(충·형)이나 묶임(합)이 크게 걸리지 않아, 외부 사건에 휘둘리기보다 내가 세운 계획대로 차분히 밀고 나가는 안정형 구조입니다.</p>`}
+      </div>
+
+      <div class="sec-block">
+        <h3>🕳️ 공망(空亡 · 비어 있는 자리)</h3>
+        <p>일주 기준 공망 글자는 <strong>${BRANCHES[rep.gongmang.gm1]}(${BRANCHES_HAN[rep.gongmang.gm1]}) · ${BRANCHES[rep.gongmang.gm2]}(${BRANCHES_HAN[rep.gongmang.gm2]})</strong>입니다.</p>
+        ${rep.gongmang.hits.length
+          ? `<ul>${rep.gongmang.hits.map(h => `<li><strong>${h.key} [${BRANCHES[h.b]} 공망]</strong> — ${h.desc} ${h.haegong ? '<em>(다만 원국 다른 글자와 합·충으로 공망이 풀려 실제 막힘보다 전환의 계기로 작용합니다.)</em>' : ''}</li>`).join('')}</ul>`
+          : `<p>원국 네 기둥에는 공망에 걸린 자리가 없어 현실 감각과 실행력이 꽉 차 있습니다.</p>`}
+        ${rep.gongmang.nextGmYears.length ? `<div class="callout" style="margin-top:8px"><strong>주의할 공망 해(세운):</strong> <strong>${rep.gongmang.nextGmYears.join(' · ')}</strong>에는 공망 기운이 들어오니 큰 돈 투자·보증·무리한 확장은 한 박자 쉬어 가는 게 좋습니다.</div>` : ''}
+      </div>
+
+      <div class="sec-block">
+        <h3>🪞 지장간 속마음 & 신살 실제 발현</h3>
+        <p>${rep.innerShinsal.innerVoice}</p>
+        <ul>${rep.innerShinsal.hiddenLines.map(ln => `<li>${ln}</li>`).join('')}</ul>
+        ${rep.innerShinsal.shinsalApplied.length ? `<p style="font-size:13px;font-weight:700;margin:10px 0 4px">✨ 타고난 신살의 실제 쓰임새</p><ul>${rep.innerShinsal.shinsalApplied.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+      </div>
 
       <div class="sec-block">
         <h3>오행 균형</h3>
